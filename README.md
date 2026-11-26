@@ -50,7 +50,7 @@ Persona 1,110,115,0,0
 | Ley 9083 (si aparece) | Sobre la base eléctrica, sin mora ni avisos de corte |
 | Comercialización, uso de red, exceso de potencia | En tres partes iguales |
 | Mora, suspensión, reanudación, bonificaciones, devoluciones | En tres partes iguales |
-| IVA (27 % responsable inscripto), tasa, CCCE, CAP, sellos, redondeos | Según la factura; los fijos de impuestos van en tres |
+| IVA (alícuota de responsable inscripto que figure en la factura), tasa, CCCE, CAP, sellos, redondeos | Según la factura; los fijos de impuestos van en tres |
 
 Si las lecturas no cubren el medidor (más de 2 kWh de diferencia), el faltante queda en **Sin asignar**. No es una cuarta persona: son los kilos que todavía nadie anotó. Los cargos fijos igual se dividen en tres.
 

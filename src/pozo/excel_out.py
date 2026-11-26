@@ -154,7 +154,7 @@ def _hoja_uso(hoja) -> None:
         "4. Sin asignar no es una cuarta persona. Es el consumo del medidor que todavía nadie anotó. Los cargos fijos igual se dividen en tres.",
         "5. Una diferencia de hasta 2 kilovatios hora contra el medidor se toma como redondeo de la factura y no arma esa columna.",
         "6. El subsidio nacional se reparte según los pesos de energía de cada uno. La Ley 9083 sigue la misma base, sin la mora ni los avisos de corte.",
-        "7. El IVA es el 27 % de la factura (responsable inscripto). Mora, suspensión, reanudación, bonificaciones y devoluciones van en tres partes iguales.",
+        "7. El IVA es el de responsable inscripto que figura en la factura y se reparte según la base eléctrica de cada uno. Mora, suspensión, reanudación, bonificaciones y devoluciones van en tres partes iguales.",
         "8. Los cargos fijos (comercialización, uso de red, exceso de potencia, CAP municipal, sellos y redondeos) van en tres partes iguales. El medidor no dice quién provocó el pico de potencia.",
         "9. Los centavos de cierre quedan en la tercera persona. Si hay consumo sin asignar, esos centavos quedan en esa columna.",
         "10. Si corregís un importe amarillo de Factura, no vuelvas a generar este archivo: el programa lo pisa con el PDF.",

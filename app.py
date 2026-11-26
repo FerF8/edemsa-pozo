@@ -195,7 +195,7 @@ def main() -> None:
 1. **Energía alta y baja**: según los kilovatios hora de cada persona. Podés cargar **varias lecturas** por persona (una fila por cada uso del pozo).
 2. Si en una fila solo usaste **alta** o solo **baja**, dejá la otra banda en cero.
 3. **Cargos fijos** (comercialización, uso de red, exceso de potencia) y cargos excepcionales (mora, suspensión, etc.): en tres partes iguales.
-4. **Subsidios** e impuestos: siguen la misma lógica que la factura (IVA del 27 % de responsable inscripto).
+4. **Subsidios** e impuestos: siguen la misma lógica que la factura (IVA con la alícuota de responsable inscripto que figure en la factura).
 5. Si falta consumo del medidor, queda en **Sin asignar** (no es una cuarta persona).
                 """
             )

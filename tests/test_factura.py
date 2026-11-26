@@ -101,3 +101,51 @@ def test_fixtures_sin_datos_personales():
         texto = ruta.read_text(encoding="utf-8").upper()
         for palabra in prohibido:
             assert palabra not in texto, f"{ruta.name} todavía tiene {palabra}"
+
+
+def test_formato_nuevo_noviembre_2026():
+    """Desde 11/2026 EDEMSA cambió el diseño: período junto a «Alta», «Ver Talón» en el
+    vencimiento, lecturas con punto de miles, consumo entero e IVA del 10,5 %."""
+    factura = parse_factura_texto((FIXTURES / "factura_11-2026.txt").read_text(encoding="utf-8"))
+
+    assert factura.mes == "11/2026"
+    assert factura.numero == "0003-02364794"
+    assert (factura.periodo_desde, factura.periodo_hasta) == ("01/10/2026", "01/11/2026")
+    assert factura.vencimiento == "25/11/2026"
+    assert factura.total == Decimal("384892.00")
+    assert factura.subtotal_electricos == Decimal("319882.43")
+    assert (factura.alta_inicio, factura.alta_fin, factura.kwh_alta) == (
+        Decimal("86788.90"), Decimal("86993.10"), Decimal("204"),
+    )
+    assert (factura.baja_inicio, factura.baja_fin, factura.kwh_baja) == (
+        Decimal("9026.30"), Decimal("9395.30"), Decimal("369"),
+    )
+    assert (factura.potencia_contratada, factura.potencia_maxima) == ("17,000", "32,000")
+
+    por_grupo = {}
+    for concepto in factura.conceptos:
+        por_grupo[concepto.grupo] = por_grupo.get(concepto.grupo, Decimal("0")) + concepto.importe
+    assert sum(por_grupo.values()) == factura.total
+    assert por_grupo["energia_alta"] == Decimal("26065.20") + Decimal("23169.06")
+    assert por_grupo["energia_baja"] == Decimal("29308.10") + Decimal("25868.88")
+    assert por_grupo["fijo"] == Decimal("39612.20") + Decimal("83131.26") + Decimal("83131.26")
+    assert por_grupo["iibb"] == Decimal("9596.47")
+    assert por_grupo["iva"] == Decimal("33587.66")
+    assert por_grupo["tasa"] == Decimal("4798.24")
+    assert por_grupo["ccce"] == Decimal("19192.95")
+    assert por_grupo["otros"] == Decimal("7431.00") + Decimal("-0.71") + Decimal("0.43")
+    assert "subsidio_nacional" not in por_grupo
+
+
+def test_formato_nuevo_se_reparte_y_cierra():
+    from pozo.reparto import Lectura, repartir
+
+    factura = parse_factura_texto((FIXTURES / "factura_11-2026.txt").read_text(encoding="utf-8"))
+    lecturas = [
+        Lectura("A", Decimal("100"), Decimal("200")),
+        Lectura("B", Decimal("54"), Decimal("69")),
+        Lectura("C", Decimal("50"), Decimal("100")),
+    ]
+    resultado = repartir(factura, lecturas)
+    assert sum(p.total for p in resultado.personas) + resultado.sin_asignar.total == factura.total
+    assert resultado.sin_asignar.total == 0

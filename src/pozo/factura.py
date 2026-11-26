@@ -2,7 +2,7 @@
 
 Criterio de reparto:
 - La suma de las tres personas más lo que siga sin lectura tiene que ser el total de la factura.
-- El IVA es el 27 % de responsable inscripto que figura en la factura.
+- El IVA es el de responsable inscripto que figura en la factura (27 % o 10,5 %, según el mes).
 - El subsidio nacional y la Ley 9083 se reparten con la energía.
 - Mora, aviso de suspensión, reanudación, bonificaciones y devoluciones van en tres partes iguales.
 - Los cargos fijos (comercialización, uso de red, exceso de potencia, CAP municipal,
@@ -44,6 +44,9 @@ GRUPOS_ELECTRICOS = {
 }
 
 MONEY_RE = re.compile(r"-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?!\d)")
+# Lecturas del medidor. Formato viejo: «96094,40 … 2711,00». Formato nuevo (desde 11/2026):
+# punto de miles y consumo entero, «86.788,90 … 204».
+LECTURA = r"(-?\d[\d.]*(?:,\d+)?)"
 
 # La primera regla que coincida se queda con la línea. Las más específicas van primero.
 REGLAS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
@@ -123,6 +126,19 @@ def _first(pattern: str, text: str, label: str) -> str:
     return match.group(1)
 
 
+def _vencimiento(plano: str) -> str:
+    """En el formato nuevo, junto a «Vencimiento actual» dice «Ver Talón» y la fecha está en el talón."""
+    patrones = (
+        r"Fecha emisi[oó]n:\s*Vencimiento actual:\s*\d{2}/\d{2}/\d{4}\s+(\d{2}/\d{2}/\d{4})",
+        r"VENCIMIENTO\s*-\s*(\d{2}/\d{2}/\d{4})",
+    )
+    for patron in patrones:
+        match = re.search(patron, plano, flags=re.I)
+        if match:
+            return match.group(1)
+    raise ParseError("No encontré el vencimiento")
+
+
 def parse_factura(path: Path | str) -> Factura:
     pdf_path = Path(path)
     if not pdf_path.is_file():
@@ -149,34 +165,22 @@ def parse_factura_texto(text: str) -> Factura:
         _first(r"1\.\s*Conceptos El[ée]ctricos\s+\$\s+([-0-9.]+,\d{2})", plano, "el subtotal eléctrico")
     )
 
+    # Las fechas del período van antes de la primera banda: «Baja» en el formato viejo, «Alta» en el nuevo.
     periodo = re.search(
-        r"(\d{2}/\d{2}/\d{4})\s+(\d{2}/\d{2}/\d{4})\s+\d+\s+Baja",
+        r"(\d{2}/\d{2}/\d{4})\s+(\d{2}/\d{2}/\d{4})\s+\d+\s+(?:Alta|Baja)",
         plano,
     )
     if not periodo:
         raise ParseError("No encontré el período facturado")
-    vencimiento_match = re.search(
-        r"Fecha emisi[oó]n:\s*Vencimiento actual:\s*\d{2}/\d{2}/\d{4}\s+(\d{2}/\d{2}/\d{4})",
-        plano,
-        flags=re.I,
-    )
-    if not vencimiento_match:
-        raise ParseError("No encontré el vencimiento")
-    vence = vencimiento_match.group(1)
+    vence = _vencimiento(plano)
 
-    alta = re.search(
-        r"Alta 14 a 23hs\s+([-0-9.]+,\d{2})\s+([-0-9.]+,\d{2})\s+([-0-9.]+,\d{2})\s+([-0-9.]+,\d{2})",
-        plano,
-    )
-    baja = re.search(
-        r"Baja 23 a 14hs\s+([-0-9.]+,\d{2})\s+([-0-9.]+,\d{2})\s+([-0-9.]+,\d{2})\s+([-0-9.]+,\d{2})",
-        plano,
-    )
+    alta = re.search(rf"Alta 14 a 23hs\s+{LECTURA}\s+{LECTURA}\s+{LECTURA}\s+{LECTURA}", plano)
+    baja = re.search(rf"Baja 23 a 14hs\s+{LECTURA}\s+{LECTURA}\s+{LECTURA}\s+{LECTURA}", plano)
     if not alta or not baja:
         raise ParseError("No encontré las lecturas de alta y baja del medidor")
 
     potencia = re.search(
-        r"Potencia Contratada:\s*([-0-9.]+)\s+M[aá]xima Registrada:\s*([-0-9.]+)",
+        r"Potencia Contratada:\s*([-0-9.,]+)\s+M[aá]xima Registrada:\s*([-0-9.,]+)",
         plano,
         flags=re.I,
     )

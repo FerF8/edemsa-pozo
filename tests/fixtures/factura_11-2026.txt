@@ -1,0 +1,65 @@
+0000001
+A
+Cod. 017 100000010000001
+FACTURA N°: 0003-02364794
+Fecha emisión: Vencimiento actual:
+11/11/2026 Ver Talón
+C.E.S.P.N°: 00000000000000
+Fecha Vto. C.E.S.P.: 14/11/2026 Período Facturado: Próximo Vencimiento:
+MES 11/2026 28/12/2026
+CÓDIGO PAGO ELECTRÓNICO 0000001
+USUARIO EJEMPLO
+CALLE EJEMPLO 100 Domicilio suministro:
+CALLE SUMINISTRO 1
+5500 CIUDAD EJEMPLO MENDOZA
+Id Factura: 0000001-623
+CAT. IVA: Responsable Inscripto N° CUIT: 20000000000
+Tarifa: T Riego Agrícola BT
+Medidor N°: 000001 Tipo Lectura: Real
+$ 384.892,00 25/11/2026
+01/10/2026 01/11/2026 31 Alta 14 a 23hs 86.788,90 86.993,10 1,00 204 30
+Baja 23 a 14hs 9.026,30 9.395,30 1,00 369 32
+Reactiva 99.037,10 99.311,60 1,00 275 1. Conceptos Eléctricos $ 319.882,43
+2. Conceptos Eléctricos no alcanzados por imp. $ -0,28
+3. Impuestos $ 65.009,85
+4. Conceptos no eléctricos $ 0,00
+Potencia Contratada: 17,000 Maxima Registrada: 32,000 Exceso: 17 Coseno phi: 0,900 TOTAL $ 384.892,00
+kWh
+40 Unidad Consumo P.Unitario Importe
+35 Cargo Comercialización $/per 39.612,20
+30 Uso de Red kW 17 4.890,074000 83.131,26
+25 Energía Alta kWh 108 241,344400 26.065,20
+20 Energia Alta Excedida kWh 96 241,344400 23.169,06
+15 Energía Baja kWh 196 149,531100 29.308,10
+10 Energia Baja Excedida kWh 173 149,531100 25.868,88
+5 Exceso de Potencia kW 17 4.890,074000 83.131,26
+0 Per. Impuestos Provinciales Leyes 6922/8398 IIBB 3,09% 9.596,47
+11/25 12/25 01/26 02/26 03/26 04/26 05/26 06/26 07/26 08/26 09/26 10/26 11/26
+Información al usuario
+No existen deudas pendientes. Cuadro Tarifario aplicado
+Res.EPRE N° 189/2026 (31 días)
+Subtotal $ 319.882,43
+Unidad Consumo P.Unitario Importe
+Redondeo -0,71
+Los recargos por pago fuera de término se calcularán al momento de cancelar las facturas adeudadas Ajuste redondeo factura anterior 0,43
+No se incluyen facturas incluidas en planes de pago. El pago de este recibo no presume la cancelación de facturas anteriores.
+Ingrese a www.edemsa.com para ver el listado de entidades recaudadoras habilitadas y lugares para pago
+con tarjeta de débito.
+Si su suministro se encuentra suspendido, al realizar el pago de su factura recuerde informarlo a través de
+nuestra Oficina Virtual. Subtotal $ -0,28
+Nacionales Alícuota Base Importe
+I.V.A. Resp. Inscripto 10,50% 319.882,43 33.587,66
+Provinciales
+Tasa fisc.y Control art 64 Ley 6497 1,50% 319.882,43 4.798,24
+CCCE art 74 inc d) Ley 6497- Res MEyA 120/24 6,00% 319.882,43 19.192,95
+Municipales
+CAP Mun.Sist.Sol.-Ley 9.219 art.22 y Res.SSP 91/20 7.431,00 7.431,00
+VENCIMIENTO - 25/11/2026
+Subtotal $ 65.009,85
+$384.892,00 La base de cálculo de la CCCE y la tasa de Fisc. y Control es la facturación total del servicio eléctrico sin impuestos ni
+subsidios, con excepción de los subsidios o compensaciones provinciales específicos que se aplican en esta factura.
+TOTAL CONCEPTOS
+ELECTRICOS (A)
+$ 384.892,00
+581900000000000000000000000000000000 $ 0,00
+
