@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from pozo.excel_out import Sesion, escribir_reparto
-from pozo.factura import ParseError, parse_factura
+from pozo.factura import Factura, ParseError, parse_factura
 from pozo.reparto import Lectura, repartir
 
 PERSONAS = ("Persona 1", "Persona 2", "Persona 3")
@@ -40,33 +40,53 @@ def main(argv: list[str] | None = None) -> int:
 
 def _dividir(pdf: Path, salida: Path | None, lecturas_csv: Path | None) -> int:
     factura = parse_factura(pdf)
-    sesiones = _leer_csv(lecturas_csv) if lecturas_csv else []
     if salida is None:
-        anio, mes = factura.mes.split("/")[1], factura.mes.split("/")[0]
-        salida = Path("repartos") / f"{anio}-{mes}.xlsx"
+        salida = Path("repartos") / f"{_clave_mes(factura)}.xlsx"
+    _escribir(factura, salida, lecturas_csv)
+    return 0
+
+
+def _escribir(factura: Factura, salida: Path, lecturas_csv: Path | None) -> None:
+    sesiones = _leer_csv(lecturas_csv) if lecturas_csv else []
     personas = _personas(sesiones)
     escribir_reparto(factura, salida, personas=personas, sesiones=sesiones)
     _imprimir(factura, personas, sesiones, salida)
-    return 0
+
+
+def _clave_mes(factura: Factura) -> str:
+    """«11/2025» → «2025-11». El mes sale del contenido de la factura, no del nombre del PDF."""
+    mes, anio = factura.mes.split("/")
+    return f"{anio}-{int(mes):02d}"
 
 
 def _lote(carpeta: Path, salida: Path) -> int:
-    pdfs = sorted(carpeta.glob("*.pdf"), key=_orden_pdf)
+    pdfs = sorted(carpeta.glob("*.pdf"))
     if not pdfs:
         raise ParseError(f"No hay facturas en {carpeta}")
+
+    # El nombre del archivo da igual: se lee cada PDF y se usa el mes que dice la factura.
+    facturas: dict[str, tuple[Path, Factura]] = {}
     for pdf in pdfs:
-        mes = pdf.stem.split("_", 1)[1]  # 11-2025
-        numero, anio = mes.split("-")
-        destino = salida / f"{anio}-{int(numero):02d}.xlsx"
-        csv_path = carpeta / "lecturas" / f"{anio}-{int(numero):02d}.csv"
-        _dividir(pdf, destino, csv_path if csv_path.is_file() else None)
+        try:
+            factura = parse_factura(pdf)
+        except ParseError as error:
+            print(f"Salteo {pdf.name}: {error.args[0].splitlines()[0]}", file=sys.stderr)
+            continue
+        clave = _clave_mes(factura)
+        if clave in facturas:
+            anterior = facturas[clave][0].name
+            print(f"Salteo {pdf.name}: es del mismo mes ({factura.mes}) que {anterior}", file=sys.stderr)
+            continue
+        facturas[clave] = (pdf, factura)
+
+    if not facturas:
+        raise ParseError(f"Ningún PDF de {carpeta} es una factura de EDEMSA que se pueda leer")
+
+    for clave in sorted(facturas):
+        _, factura = facturas[clave]
+        csv_path = carpeta / "lecturas" / f"{clave}.csv"
+        _escribir(factura, salida / f"{clave}.xlsx", csv_path if csv_path.is_file() else None)
     return 0
-
-
-def _orden_pdf(path: Path) -> tuple[int, int]:
-    trozo = path.stem.split("_", 1)[-1]
-    numero, anio = trozo.split("-", 1)
-    return int(anio), int(numero)
 
 
 def _leer_csv(path: Path) -> list[Sesion]:
